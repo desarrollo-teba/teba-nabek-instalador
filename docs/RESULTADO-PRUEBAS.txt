@@ -1,0 +1,27 @@
+npm notice run teba-nabek-instalador@1.0.0 test
+npm notice run node --test
+✔ reemplazo atómico de junction conserva destino ante fallo y no deja hueco (1693.4651ms)
+▶ instalación limpia aislada con DPAPI real y API local
+  ✔ sin cambios no descarga y usa clave DPAPI guardada (2902.8156ms)
+  ✔ actualiza, retira skill eliminada y respeta carpeta ajena (2781.1504ms)
+  ✔ rechaza paquete roto sin cambiar la junction instalada (1884.6279ms)
+  ✔ conserva solo dos versiones y excluye skills internas (2824.4935ms)
+  ✔ el comando instalado funciona sin npx (229.3009ms)
+  ✔ si main cambia durante la descarga no activa un SHA incorrecto (2003.7199ms)
+  ✔ un bloqueo vivo impide dos actualizaciones simultáneas (115.9977ms)
+  ✔ clave inválida no modifica versión ni filtra respuesta (205.2673ms)
+  ✔ estado informa tarea y destinos (124.6863ms)
+  ✔ red caída conserva versión instalada (124.0537ms)
+  ✔ ningún archivo o salida contiene la clave en claro (29.9061ms)
+  ✔ desinstala exclusivamente lo propio (121.733ms)
+✔ instalación limpia aislada con DPAPI real y API local (15849.9422ms)
+✔ el adaptador de tareas y registro tiene sintaxis válida en PowerShell 5 (335.7966ms)
+✔ capa simulada registra altas y bajas sin duplicar PATH ni borrar valores ajenos (13.6055ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16001.4824
