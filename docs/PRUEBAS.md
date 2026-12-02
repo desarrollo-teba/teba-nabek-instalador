@@ -53,4 +53,10 @@ Solo las operaciones de variables de usuario, PATH y tareas programadas se simul
 5. Para el shim, invocar `cmd.exe /d /s /c` con `windowsVerbatimArguments: true` y doble comilla externa. Node de otro modo escapa las comillas como si el ejecutable utilizara las reglas de una aplicación Win32 normal.
 6. Verificar `npm pack --dry-run`, revisar el diff y commitear sin publicar.
 
+## Verificación contra GitHub después de publicar
+
+Además de la suite local, se ejecutaron literalmente los dos comandos del README (PowerShell y npx.cmd), contra GitHub público y el conocimiento privado real, con perfiles nuevos bajo scratch y rutas con espacios. En cada vía se comprobaron 15 junctions de skills con SKILL.md legible, `actual`, estado, segunda ejecución sin token de entorno usando DPAPI, mensaje «ya está actualizado», limpieza del temporal y desinstalación completa. Las operaciones de sistema siguieron simuladas; no se modificó el repositorio privado ni el perfil real.
+
+Se buscó el token literal con `grep -rlF` antes de cada desinstalación y después en todas las carpetas `teba-inst-*`: sin coincidencias. Los registros reales están en [RESULTADO-GITHUB-REAL.txt](RESULTADO-GITHUB-REAL.txt).
+
 La salida real de la última ejecución se conserva en [RESULTADO-PRUEBAS.txt](RESULTADO-PRUEBAS.txt). Las limitaciones de validación real de tareas y descubrimiento de skills están en [PUBLICAR.md](PUBLICAR.md).

@@ -1,0 +1,67 @@
+Registro real de GitHub tras publicar 60706b30ed7d18de5d0d9fb7bc1a1b44405e6387.
+Windows 11, Node 24.18.0, npm 12.0.1, PowerShell 5.1.
+Perfiles ficticios con espacios y TEBA_KB_DRY_SYSTEM=1:
+la tarea informada a continuación es SIMULADA; no se tocó el sistema real.
+Comando recomendado ejecutado literalmente:
+irm https://raw.githubusercontent.com/desarrollo-teba/teba-nabek-instalador/main/instalar.ps1 | iex
+Alternativa ejecutada literalmente:
+npx.cmd -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
+
+[powershell] Descargando instalador TEBA/NABEK...
+Conocimiento listo (8129f6ec82a3). Abre otra consola para usar teba-kb y reinicia tus agentes.
+[powershell] Instalador: 1.0.1
+SHA: 8129f6ec82a3ac2fe55eac333ab3982add7bc610
+Fecha: 2026-12-02T12:30:10.367Z
+Última comprobación correcta: 2026-12-02T12:30:10.367Z
+Hermes/agentes: 15 skills enlazadas
+Claude Code: 0 skills enlazadas
+Codex: 0 skills enlazadas
+Tarea: registrada (inicio de sesión, 08:30 y 13:30)
+[powershell] Descargando instalador TEBA/NABEK...
+El conocimiento ya está actualizado.
+Conocimiento listo (8129f6ec82a3). Abre otra consola para usar teba-kb y reinicia tus agentes.
+[powershell] grep -rlF antes de desinstalar: sin coincidencias
+[powershell] Conocimiento desinstalado. Tus otras skills y carpetas se conservaron.
+[npx] Conocimiento listo (8129f6ec82a3). Abre otra consola para usar teba-kb y reinicia tus agentes.
+npm notice run teba-nabek-instalador@1.0.1 npx
+npm notice run teba-kb
+npm notice
+npm notice New minor version of npm available! 12.0.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+[npx] Instalador: 1.0.1
+SHA: 8129f6ec82a3ac2fe55eac333ab3982add7bc610
+Fecha: 2026-12-02T12:30:26.076Z
+Última comprobación correcta: 2026-12-02T12:30:26.076Z
+Hermes/agentes: 15 skills enlazadas
+Claude Code: 0 skills enlazadas
+Codex: 0 skills enlazadas
+Tarea: registrada (inicio de sesión, 08:30 y 13:30)
+[npx] El conocimiento ya está actualizado.
+Conocimiento listo (8129f6ec82a3). Abre otra consola para usar teba-kb y reinicia tus agentes.
+npm notice run teba-nabek-instalador@1.0.1 npx
+npm notice run teba-kb
+[npx] grep -rlF antes de desinstalar: sin coincidencias
+[npx] Conocimiento desinstalado. Tus otras skills y carpetas se conservaron.
+{
+  "raiz": "C:/Users/Teba/AppData/Local/hermes/cache/scratch/teba-inst-final-7V1djn",
+  "resultados": [
+    {
+      "via": "powershell",
+      "skills": 15,
+      "sha": "8129f6ec82a3ac2fe55eac333ab3982add7bc610",
+      "actual": true,
+      "segundaEjecucion": "ya está actualizado",
+      "desinstalacion": "base y enlaces eliminados"
+    },
+    {
+      "via": "npx",
+      "skills": 15,
+      "sha": "8129f6ec82a3ac2fe55eac333ab3982add7bc610",
+      "actual": true,
+      "segundaEjecucion": "ya está actualizado",
+      "desinstalacion": "base y enlaces eliminados"
+    }
+  ]
+}
