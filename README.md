@@ -19,15 +19,27 @@ Después **cierra y vuelve a abrir Terminal**.
 
 ## Instalar: un comando
 
+Abre **PowerShell** (no el símbolo del sistema), pega esta línea y pulsa Enter:
+
 ```powershell
-npx -y github:desarrollo-teba/teba-nabek-instalador
+irm https://raw.githubusercontent.com/desarrollo-teba/teba-nabek-instalador/main/instalar.ps1 | iex
 ```
+
+Descarga y ejecuta el instalador público de TEBA/NABEK desde GitHub. Solo debes ejecutar este comando si confías en TEBA/NABEK y en esa dirección. No requiere Git ni depende de la versión de npm; tampoco cambia las políticas de PowerShell. Si tu empresa lo bloquea, consulta a TI: no desactives la protección.
 
 Pega la clave que te entregó TI cuando el programa la solicite y pulsa Enter. **No aparecerán caracteres ni asteriscos** mientras la introduces; es normal. No escribas la clave dentro del comando.
 
 Al terminar, abre una nueva Terminal y reinicia tus asistentes. Si Claude Code o Codex todavía no estaban instalados, vuelve a ejecutar la instalación después de instalarlos.
 
-> El administrador debe publicar primero este instalador en GitHub. Hasta entonces el comando anterior no estará disponible para el público.
+### Alternativa con npx
+
+Si prefieres npx, este comando funciona con npm 10, 11 y 12, sin instalar Git:
+
+```powershell
+npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
+```
+
+Con npm 12, omitir `--allow-remote=all` produce `EALLOWREMOTE`. No uses el comando abreviado `npx github:...`: puede requerir Git y, con npm 12, autorización adicional (`EALLOWGIT`).
 
 ## Qué hace
 
@@ -45,13 +57,13 @@ Al terminar, abre una nueva Terminal y reinicia tus asistentes. Si Claude Code o
 teba-kb actualizar
 ```
 
-También puedes usar el comando original si aún no abriste otra Terminal:
+También puedes volver a ejecutar el comando PowerShell de instalación, o usar npx si aún no abriste otra Terminal:
 
 ```powershell
-npx -y github:desarrollo-teba/teba-nabek-instalador actualizar
+npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz actualizar
 ```
 
-Las tareas automáticas actualizan **el conocimiento**, no Node.js ni el código público del instalador. Para renovar el instalador, vuelve a ejecutar el comando `npx`.
+Las tareas automáticas actualizan **el conocimiento**, no Node.js ni el código público del instalador. Para renovar el instalador, vuelve a ejecutar el comando PowerShell de instalación o la alternativa `npx`.
 
 ### Si la clave expiró o no funciona
 
@@ -82,7 +94,7 @@ Te pedirá escribir `SI`. Para automatizarlo: `teba-kb desinstalar --si`.
 También funciona:
 
 ```powershell
-npx -y github:desarrollo-teba/teba-nabek-instalador desinstalar
+npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz desinstalar
 ```
 
 Se elimina el conocimiento, su clave cifrada, sus enlaces registrados, su tarea y sus entradas de entorno. Tus otras skills se conservan. No guardes documentos personales dentro de `%LOCALAPPDATA%\TEBA-NABEK`: esa carpeta pertenece al instalador y se borra al desinstalar.

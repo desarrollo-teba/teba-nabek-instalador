@@ -23,6 +23,10 @@ Solo las operaciones de variables de usuario, PATH y tareas programadas se simul
 
 ## Cobertura
 
+- Instalación desde una copia del paquete en una carpeta con espacios, simulando la caché de npx, y comprobación de la app copiada.
+- Arranque PowerShell con descarga pública sustituida por un paquete local, ejecución real de tar/Node y limpieza temporal.
+- Reparación del estado guardado sin junction `actual` tras una instalación incompleta.
+- Diagnóstico optativo con pila y causas, con redacción de claves.
 - Instalación limpia y enlaces en tres destinos ficticios; estado y entorno simulado.
 - Lectura de clave DPAPI sin variable de token y sin volver a descargar si no hay cambios.
 - Cambio de SHA, enlace nuevo, retiro de enlace antiguo y respeto a una carpeta real ajena.
@@ -45,7 +49,7 @@ Solo las operaciones de variables de usuario, PATH y tareas programadas se simul
 1. Añadir una prueba del comportamiento antes de cambiar el instalador; observar su fallo.
 2. Implementar y ejecutar la prueba, después la suite completa.
 3. Usar exclusivamente el servidor local y perfiles ficticios; nunca probar tareas/registro sobre la sesión del desarrollador.
-4. Si una sustitución de junction falla, conservar el error genérico sin imprimir stderr de PowerShell. Reproducir con un fixture y comprobar siempre que `actual` sigue resolviendo el archivo anterior.
+4. Si una sustitución de junction falla, reproducir con un fixture y comprobar siempre que `actual` sigue resolviendo el archivo anterior y no queda `actual.nuevo`. Para la pila y stderr nativo se admite `TEBA_KB_DEBUG=1`, redactando la clave; no se guardan en el registro de mantenimiento.
 5. Para el shim, invocar `cmd.exe /d /s /c` con `windowsVerbatimArguments: true` y doble comilla externa. Node de otro modo escapa las comillas como si el ejecutable utilizara las reglas de una aplicación Win32 normal.
 6. Verificar `npm pack --dry-run`, revisar el diff y commitear sin publicar.
 
