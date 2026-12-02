@@ -9,9 +9,9 @@ const repo = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const tar = path.join(process.env.SystemRoot, 'System32', 'tar.exe');
 const secreto = 'token-falso-prueba-NUNCA-filtrar-123456';
 const historialSalida = [];
-function ejecutar(args, env) {
+function ejecutar(args, env, paquete = repo) {
   return new Promise(resolve => {
-    const p = spawn(process.execPath, [path.join(repo, 'cli.js'), ...args], { env, windowsHide: true });
+    const p = spawn(process.execPath, [path.join(paquete, 'cli.js'), ...args], { env, windowsHide: true });
     let texto = ''; p.stdout.on('data', x => texto += x); p.stderr.on('data', x => texto += x);
     p.on('close', code => { historialSalida.push(texto); resolve({ code, texto }); }); p.stdin.end();
   });
@@ -39,15 +39,44 @@ test('instalación limpia aislada con DPAPI real y API local', async t => {
   await new Promise(r => servidor.listen(0, '127.0.0.1', r));
   const env = { ...process.env, TMP: raiz, TEMP: raiz, HOME: home, USERPROFILE: home, LOCALAPPDATA: local, TEBA_KB_DRY_SYSTEM: '1', TEBA_KB_TOKEN: secreto, TEBA_KB_API: `http://127.0.0.1:${servidor.address().port}`, TEBA_KB_REPO: 'x/y' };
   t.after(() => { servidor.close(); fs.rmSync(raiz, { recursive: true, force: true }); });
-  let r = await ejecutar([], env); assert.equal(r.code, 0, r.texto);
+  const paquete = path.join(raiz, 'cache de npx con espacios', 'paquete instalador');
+  fs.mkdirSync(path.join(paquete, 'lib'), { recursive: true });
+  for (const archivo of ['cli.js', 'package.json', 'lib/sistema.js']) fs.copyFileSync(path.join(repo, archivo), path.join(paquete, archivo));
+  // Se ejecuta fuera del repositorio, como desde una caché descargada por npx.
+  let r = await ejecutar([], env, paquete); assert.equal(r.code, 0, r.texto);
+  for (const archivo of ['cli.js', 'package.json', 'lib/sistema.js']) assert.equal(fs.readFileSync(path.join(base, 'app', archivo), 'utf8'), fs.readFileSync(path.join(paquete, archivo), 'utf8'));
   assert.ok(fs.lstatSync(path.join(base, 'actual')).isSymbolicLink());
   for (const destino of ['.agents/skills/teba-nabek', '.claude/skills', '.codex/skills']) assert.ok(fs.lstatSync(path.join(home, destino, 'uno')).isSymbolicLink());
   assert.equal(leer(path.join(base, 'estado.json')).sha, sha);
   assert.equal(leer(path.join(base, 'sistema-simulado.json')).variables.TEBA_KB_ROOT, path.join(base, 'actual'));
   assert.ok(fs.existsSync(path.join(base, 'clave.dpapi')));
+  await t.test('arranque PowerShell descarga sin npm y limpia su carpeta temporal', async () => {
+    const archivoPaquete = path.join(raiz, 'instalador.tar.gz');
+    execFileSync(tar, ['-czf', archivoPaquete, '-C', path.dirname(paquete), path.basename(paquete)], { env: { ...env, TEBA_KB_TOKEN: '' }, windowsHide: true });
+    const script = fs.readFileSync(path.join(repo, 'instalar.ps1'), 'utf8');
+    const codigo = `function Invoke-WebRequest { param($Uri,$OutFile,[switch]$UseBasicParsing) if($Uri -ne 'https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz'){throw 'URL inesperada'}; Copy-Item -LiteralPath '${archivoPaquete.replaceAll("'", "''")}' -Destination $OutFile }; ${script}`;
+    const resultado = await new Promise(resolve => {
+      const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', codigo], { env, windowsHide: true });
+      let texto = ''; p.stdout.on('data', x => texto += x); p.stderr.on('data', x => texto += x); p.on('close', code => resolve({ code, texto })); p.stdin.end();
+    });
+    assert.equal(resultado.code, 0, resultado.texto); assert.match(resultado.texto, /ya est.*actualizado/);
+    assert.ok(!fs.readdirSync(raiz).some(n => n.startsWith('teba-nabek-instalador-')));
+    assert.ok(!resultado.texto.includes(secreto));
+  });
+  await t.test('depuración muestra la pila solo al solicitarla y no filtra la clave', async () => {
+    r = await ejecutar(['comando-inválido'], { ...env, TEBA_KB_DEBUG: '1' });
+    assert.equal(r.code, 1); assert.match(r.texto, /Error: Usa:/); assert.match(r.texto, /cli\.js:/); assert.ok(!r.texto.includes(secreto));
+    r = await ejecutar(['comando-inválido'], env); assert.ok(!r.texto.includes('Error: Usa:'));
+  });
   await t.test('sin cambios no descarga y usa clave DPAPI guardada', async () => {
     const sinToken = { ...env }; delete sinToken.TEBA_KB_TOKEN;
     r = await ejecutar(['actualizar'], sinToken); assert.equal(r.code, 0, r.texto); assert.equal(descargas, 1);
+  });
+  await t.test('repara una instalación fallida con estado guardado pero sin actual', async () => {
+    fs.unlinkSync(path.join(base, 'actual'));
+    r = await ejecutar([], env, paquete); assert.equal(r.code, 0, r.texto);
+    assert.ok(fs.lstatSync(path.join(base, 'actual')).isSymbolicLink());
+    assert.equal(leer(path.join(base, 'estado.json')).sha, sha);
   });
   await t.test('actualiza, retira skill eliminada y respeta carpeta ajena', async () => {
     fs.mkdirSync(path.join(home, '.claude/skills/nueva'), { recursive: true }); fs.writeFileSync(path.join(home, '.claude/skills/nueva/ajeno.txt'), 'no tocar');

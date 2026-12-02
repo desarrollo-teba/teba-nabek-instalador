@@ -4,8 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
-import { cifrar, descifrar, sistema, cambiarAtomico } from './lib/sistema.js';
-const VERSION = '1.0.0';
+import { cifrar, descifrar, sistema, activarJunction, diagnostico } from './lib/sistema.js';
+const VERSION = '1.0.1';
 const args = process.argv.slice(2); const comando = args.find(x => !x.startsWith('--')) || 'instalar';
 const silencioso = args.includes('--silencioso');
 const base = path.join(process.env.LOCALAPPDATA || '', 'TEBA-NABEK');
@@ -73,13 +73,6 @@ function enlaces(nombres) {
   }
   guardar('enlaces.json', nuevos);
 }
-function cambiar(version) {
-  const actual = ruta('actual'), nuevo = ruta('actual.nuevo');
-  if (existe(nuevo)) fs.unlinkSync(nuevo);
-  fs.symlinkSync(version, nuevo, 'junction');
-  try { cambiarAtomico(nuevo, actual); }
-  finally { if (existe(nuevo)) fs.unlinkSync(nuevo); }
-}
 function copiarApp() {
   const origen = path.dirname(fileURLToPath(import.meta.url)); fs.mkdirSync(ruta('app/lib'), { recursive: true }); fs.mkdirSync(ruta('bin'), { recursive: true });
   if (normal(origen) !== normal(ruta('app'))) for (const f of ['cli.js', 'package.json', 'lib/sistema.js']) fs.copyFileSync(path.join(origen, f), ruta(`app/${f}`));
@@ -109,8 +102,8 @@ async function actualizar(sys) {
       tar(['-xzf', paquete, '-C', temporal, '--strip-components=1']);
       if (!fs.existsSync(path.join(temporal, 'skills')) || !skills(temporal).length) throw new Error('El paquete no contiene skills válidas.');
       if ((await peticion('/commits/main')).sha !== sha) throw new Error('El conocimiento cambió durante la descarga. Inténtalo de nuevo; tu versión instalada se conserva.');
-      if (existe(version)) { if (estado.sha?.slice(0, 12) === sha.slice(0, 12)) throw new Error('Colisión de versión. Consulta a TI.'); fs.rmSync(version, { recursive: true, force: true }); }
-      fs.renameSync(temporal, version); cambiar(version);
+      if (existe(version)) { if (estado.sha?.slice(0, 12) === sha.slice(0, 12) && fs.existsSync(ruta('actual'))) throw new Error('Colisión de versión. Consulta a TI.'); fs.rmSync(version, { recursive: true, force: true }); }
+      fs.renameSync(temporal, version); activarJunction(version, ruta('actual'));
       estado = { sha, fecha, version: VERSION };
     } finally { fs.rmSync(paquete, { force: true }); fs.rmSync(temporal, { recursive: true, force: true }); }
   } else decir('El conocimiento ya está actualizado.');
@@ -153,5 +146,7 @@ try {
 } catch (e) {
   const permitidos = ['No ', 'Clave ', 'GitHub ', 'Falta ', 'Operación ', 'El ', 'La ', 'Este ', 'TEBA_', 'Usa:', 'Hay ', 'Un ', 'Demasiadas ', 'Colisión '];
   const mensaje = permitidos.some(p => e.message?.startsWith(p)) && (!clave || !e.message.includes(clave)) ? e.message : 'No se pudo completar la operación. La versión anterior se conserva; consulta a TI.';
-  log(mensaje); if (!silencioso) console.error(mensaje); process.exitCode = 1;
+  log(mensaje); if (!silencioso) console.error(mensaje);
+  if (process.env.TEBA_KB_DEBUG === '1') console.error(diagnostico(e, clave));
+  process.exitCode = 1;
 } finally { if (bloqueo !== undefined) { fs.closeSync(bloqueo); fs.rmSync(ruta('operacion.lock'), { force: true }); } clave = undefined; }
