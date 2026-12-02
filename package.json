@@ -1,6 +1,6 @@
 {
   "name": "teba-nabek-instalador",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Instalador privado de conocimiento TEBA/NABEK para Windows",
   "type": "module",
   "bin": { "teba-kb": "cli.js" },

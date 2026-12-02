@@ -1,32 +1,44 @@
-npm notice run teba-nabek-instalador@1.0.1 test
+npm notice run teba-nabek-instalador@1.1.0 test
 npm notice run node --test
-✔ al fallar el renombrado limpia el provisional, conserva actual y permite alta inicial (7.8616ms)
-✔ reemplazo atómico de junction conserva destino ante fallo y no deja hueco (16854.9235ms)
-✔ el diagnóstico redacta la clave incluso en causas nativas y mantiene la pila (1.2147ms)
+✔ al fallar el renombrado limpia el provisional, conserva actual y permite alta inicial (13.1076ms)
+✔ reemplazo atómico de junction conserva destino ante fallo y no deja hueco (22121.8702ms)
+✔ mutex: excluye rivales y se recupera al matar al propietario (2447.1445ms)
+✔ el diagnóstico redacta la clave incluso en causas nativas y mantiene la pila (5.2193ms)
 ▶ instalación limpia aislada con DPAPI real y API local
-  ✔ arranque PowerShell descarga sin npm y limpia su carpeta temporal (1977.7672ms)
-  ✔ depuración muestra la pila solo al solicitarla y no filtra la clave (156.5195ms)
-  ✔ sin cambios no descarga y usa clave DPAPI guardada (2114.6795ms)
-  ✔ repara una instalación fallida con estado guardado pero sin actual (1759.0259ms)
-  ✔ actualiza, retira skill eliminada y respeta carpeta ajena (2145.0884ms)
-  ✔ rechaza paquete roto sin cambiar la junction instalada (1115.6505ms)
-  ✔ conserva solo dos versiones y excluye skills internas (2179.2188ms)
-  ✔ el comando instalado funciona sin npx (124.8434ms)
-  ✔ si main cambia durante la descarga no activa un SHA incorrecto (1516.9092ms)
-  ✔ un bloqueo vivo impide dos actualizaciones simultáneas (79.592ms)
-  ✔ clave inválida no modifica versión ni filtra respuesta (146.2346ms)
-  ✔ estado informa tarea y destinos (99.4316ms)
-  ✔ red caída conserva versión instalada (125.7124ms)
-  ✔ ningún archivo o salida contiene la clave en claro (45.024ms)
-  ✔ desinstala exclusivamente lo propio (87.5961ms)
-✔ instalación limpia aislada con DPAPI real y API local (15598.2205ms)
-✔ el adaptador de tareas y registro tiene sintaxis válida en PowerShell 5 (276.2041ms)
-✔ capa simulada registra altas y bajas sin duplicar PATH ni borrar valores ajenos (9.3764ms)
-ℹ tests 21
+  ✔ arranque PowerShell descarga sin npm y limpia su carpeta temporal (3563.6502ms)
+  ✔ depuración muestra la pila solo al solicitarla y no filtra la clave (463.0626ms)
+  ✔ sin cambios no descarga y usa clave DPAPI guardada (3875.224ms)
+  ✔ repara una instalación fallida con estado guardado pero sin actual (2689.3543ms)
+  ✔ actualiza, retira skill eliminada y respeta carpeta ajena (3039.9485ms)
+  ✔ rechaza paquete roto sin cambiar la junction instalada (2617.9008ms)
+  ✔ conserva solo dos versiones y excluye skills internas (3874.8872ms)
+  ✔ el comando instalado funciona sin npx (201.9098ms)
+  ✔ descarga por SHA aunque main cambie durante la transferencia (2673.8021ms)
+  ✔ un lock legado vacío o huérfano no impide la recuperación (3575.2546ms)
+  ✔ un bloqueo vivo impide dos actualizaciones simultáneas (766.9183ms)
+  ✔ rollback tras fallo de activacion (4305.856ms)
+  ✔ rollback tras fallo de configuracion (3659.9162ms)
+  ✔ recupera diario tras terminación abrupta en activacion (4419.8099ms)
+  ✔ recupera diario tras terminación abrupta en configuracion (4441.265ms)
+  ✔ clave inválida no modifica versión ni filtra respuesta (681.8116ms)
+  ✔ estado informa tarea y destinos (174.3246ms)
+  ✔ red caída conserva versión instalada (692.7641ms)
+  ✔ ningún archivo o salida contiene la clave en claro (64.8941ms)
+  ✔ desinstala exclusivamente lo propio (629.3599ms)
+✔ instalación limpia aislada con DPAPI real y API local (49954.5933ms)
+✔ no borra ni reemplaza tarea homónima ajena (37.1089ms)
+✔ desinstalar rechaza base ajena y no sigue junctions ni inventario manipulado (2138.4743ms)
+✔ tar nativo: rechaza rutas maliciosas y enlaces antes de extraer (246.8956ms)
+✔ el adaptador de tareas y registro tiene sintaxis válida en PowerShell 5 (550.5879ms)
+✔ capa simulada registra altas y bajas sin duplicar PATH ni borrar valores ajenos (13.3664ms)
+✔ diario restaura archivos, junction y sistema tras interrupción (894.2489ms)
+✔ bootstrap rechaza hash alterado antes de extraer o ejecutar y limpia temporal (1210.841ms)
+✔ emisor tiene sintaxis válida en PowerShell 5.1 (355.1277ms)
+ℹ tests 33
 ℹ suites 0
-ℹ pass 21
+ℹ pass 33
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 16989.8379
+ℹ duration_ms 50203.0369

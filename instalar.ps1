@@ -23,7 +23,11 @@
         New-Item -ItemType Directory -Path $app | Out-Null
         [Net.ServicePointManager]::SecurityProtocol = $tlsAnterior -bor [Net.SecurityProtocolType]::Tls12
         Write-Host 'Descargando instalador TEBA/NABEK...'
-        Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz' -OutFile $archivo
+        # El emisor fija ambos valores; el payload excluye este bootstrap para evitar un hash circular.
+        $versionFijada = 'v1.1.0'
+        $sha256Fijado = 'PENDIENTE_EMISION'
+        Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/desarrollo-teba/teba-nabek-instalador/releases/download/$versionFijada/instalador.tar.gz" -OutFile $archivo
+        if ((Get-FileHash -LiteralPath $archivo -Algorithm SHA256).Hash -ine $sha256Fijado) { throw 'El SHA-256 del instalador no coincide. No se ejecutara. Consulta a TI.' }
         & $tar -xzf $archivo -C $app --strip-components=1
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo abrir el instalador descargado. Intenta de nuevo o consulta a TI.' }
         $cli = Join-Path $app 'cli.js'

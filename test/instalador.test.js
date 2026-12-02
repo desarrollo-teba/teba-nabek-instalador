@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { bloquear } from '../lib/bloqueo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,7 +34,7 @@ test('instalación limpia aislada con DPAPI real y API local', async t => {
   const servidor = http.createServer((req, res) => {
     if (!valido || req.headers.authorization !== `Bearer ${secreto}`) { res.writeHead(401); return res.end(secreto); }
     if (req.url.endsWith('/commits/main')) return res.end(JSON.stringify({ sha }));
-    if (req.url.endsWith('/tarball/main')) { descargas++; res.writeHead(302, { Location: '/archivo' }); return res.end(); }
+    if (/\/tarball\/[a-f0-9]{40}$/.test(req.url)) { descargas++; res.writeHead(302, { Location: '/archivo' }); return res.end(); }
     if (req.url === '/archivo') { if (moverRama) sha = 'e'.repeat(40); return res.end(archivo); }
     res.end(JSON.stringify({ private: true }));
   });
@@ -41,10 +43,10 @@ test('instalación limpia aislada con DPAPI real y API local', async t => {
   t.after(() => { servidor.close(); fs.rmSync(raiz, { recursive: true, force: true }); });
   const paquete = path.join(raiz, 'cache de npx con espacios', 'paquete instalador');
   fs.mkdirSync(path.join(paquete, 'lib'), { recursive: true });
-  for (const archivo of ['cli.js', 'package.json', 'lib/sistema.js']) fs.copyFileSync(path.join(repo, archivo), path.join(paquete, archivo));
+  for (const archivo of ['cli.js', 'package.json', ...fs.readdirSync(path.join(repo,'lib')).map(n=>'lib/'+n)]) fs.copyFileSync(path.join(repo, archivo), path.join(paquete, archivo));
   // Se ejecuta fuera del repositorio, como desde una caché descargada por npx.
   let r = await ejecutar([], env, paquete); assert.equal(r.code, 0, r.texto);
-  for (const archivo of ['cli.js', 'package.json', 'lib/sistema.js']) assert.equal(fs.readFileSync(path.join(base, 'app', archivo), 'utf8'), fs.readFileSync(path.join(paquete, archivo), 'utf8'));
+  for (const archivo of ['cli.js', 'package.json', ...fs.readdirSync(path.join(repo,'lib')).map(n=>'lib/'+n)]) assert.equal(fs.readFileSync(path.join(base, 'app', archivo), 'utf8'), fs.readFileSync(path.join(paquete, archivo), 'utf8'));
   assert.ok(fs.lstatSync(path.join(base, 'actual')).isSymbolicLink());
   for (const destino of ['.agents/skills/teba-nabek', '.claude/skills', '.codex/skills']) assert.ok(fs.lstatSync(path.join(home, destino, 'uno')).isSymbolicLink());
   assert.equal(leer(path.join(base, 'estado.json')).sha, sha);
@@ -53,8 +55,9 @@ test('instalación limpia aislada con DPAPI real y API local', async t => {
   await t.test('arranque PowerShell descarga sin npm y limpia su carpeta temporal', async () => {
     const archivoPaquete = path.join(raiz, 'instalador.tar.gz');
     execFileSync(tar, ['-czf', archivoPaquete, '-C', path.dirname(paquete), path.basename(paquete)], { env: { ...env, TEBA_KB_TOKEN: '' }, windowsHide: true });
-    const script = fs.readFileSync(path.join(repo, 'instalar.ps1'), 'utf8');
-    const codigo = `function Invoke-WebRequest { param($Uri,$OutFile,[switch]$UseBasicParsing) if($Uri -ne 'https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz'){throw 'URL inesperada'}; Copy-Item -LiteralPath '${archivoPaquete.replaceAll("'", "''")}' -Destination $OutFile }; ${script}`;
+    const hash=createHash('sha256').update(fs.readFileSync(archivoPaquete)).digest('hex');
+    const script = fs.readFileSync(path.join(repo, 'instalar.ps1'), 'utf8').replace(/\$sha256Fijado = '[^']*'/, `$$sha256Fijado = '${hash}'`);
+    const codigo = `function Invoke-WebRequest { param($Uri,$OutFile,[switch]$UseBasicParsing) if($Uri -ne 'https://github.com/desarrollo-teba/teba-nabek-instalador/releases/download/v1.1.0/instalador.tar.gz'){throw 'URL inesperada'}; Copy-Item -LiteralPath '${archivoPaquete.replaceAll("'", "''")}' -Destination $OutFile }; ${script}`;
     const resultado = await new Promise(resolve => {
       const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', codigo], { env, windowsHide: true });
       let texto = ''; p.stdout.on('data', x => texto += x); p.stderr.on('data', x => texto += x); p.on('close', code => resolve({ code, texto })); p.stdin.end();
@@ -104,15 +107,29 @@ test('instalación limpia aislada con DPAPI real y API local', async t => {
     const salida = execFileSync(process.env.ComSpec, ['/d','/s','/c',`""${path.join(base,'bin/teba-kb.cmd')}" estado"`], { env, encoding: 'utf8', windowsHide: true, windowsVerbatimArguments: true });
     assert.match(salida, /cccccccccccc/); historialSalida.push(salida);
   });
-  await t.test('si main cambia durante la descarga no activa un SHA incorrecto', async () => {
+  await t.test('descarga por SHA aunque main cambie durante la transferencia', async () => {
     const anterior = sha; sha = 'd'.repeat(40); moverRama = true;
-    try { r = await ejecutar(['actualizar'],env); assert.equal(r.code,1,r.texto); assert.equal(leer(path.join(base,'estado.json')).sha,anterior); }
-    finally { moverRama = false; sha = anterior; }
+    try { r = await ejecutar(['actualizar'],env); assert.equal(r.code,0,r.texto); assert.equal(leer(path.join(base,'estado.json')).sha,'d'.repeat(40)); }
+    finally { moverRama = false; sha = 'd'.repeat(40); }
+  });
+  await t.test('un lock legado vacío o huérfano no impide la recuperación',async()=> {
+    fs.writeFileSync(path.join(base,'operacion.lock'),'');r=await ejecutar(['actualizar'],env);assert.equal(r.code,0,r.texto);
+    fs.writeFileSync(path.join(base,'operacion.lock'),'99999999');r=await ejecutar(['actualizar'],env);assert.equal(r.code,0,r.texto);
   });
   await t.test('un bloqueo vivo impide dos actualizaciones simultáneas', async () => {
-    fs.writeFileSync(path.join(base,'operacion.lock'),String(process.pid));
+    const soltar=await bloquear(base);
     try { r = await ejecutar(['actualizar'],env); assert.equal(r.code,1); assert.match(r.texto,/otra operación/); assert.equal(leer(path.join(base,'estado.json')).sha,sha); }
-    finally { fs.rmSync(path.join(base,'operacion.lock'),{force:true}); }
+    finally { await soltar(); }
+  });
+  for(const punto of ['activacion','configuracion']) await t.test('rollback tras fallo de '+punto,async()=> {
+    const anterior=sha;const estado=fs.readFileSync(path.join(base,'estado.json'),'utf8');sha='f'.repeat(40);
+    r=await ejecutar(['actualizar'],{...env,TEBA_KB_FALLO:punto});assert.equal(r.code,1,r.texto);assert.equal(fs.readFileSync(path.join(base,'estado.json'),'utf8'),estado);assert.equal(path.basename(fs.readlinkSync(path.join(base,'actual'))),anterior.slice(0,12));assert.ok(!fs.existsSync(path.join(base,'transaccion.json')));sha=anterior;
+  });
+  for(const punto of ['activacion','configuracion']) await t.test('recupera diario tras terminación abrupta en '+punto,async()=> {
+    const anterior=sha;const estado=fs.readFileSync(path.join(base,'estado.json'),'utf8');sha='f'.repeat(40);
+    r=await ejecutar(['actualizar'],{...env,TEBA_KB_FALLO:'interrumpir-'+punto});assert.equal(r.code,91,r.texto);assert.ok(fs.existsSync(path.join(base,'transaccion.json')));
+    await new Promise(resolve=>setTimeout(resolve,600));
+    r=await ejecutar(['actualizar'],{...env,TEBA_KB_API:'http://127.0.0.1:1'});assert.equal(r.code,1);assert.equal(fs.readFileSync(path.join(base,'estado.json'),'utf8'),estado);assert.equal(path.basename(fs.readlinkSync(path.join(base,'actual'))),anterior.slice(0,12));assert.ok(!fs.existsSync(path.join(base,'transaccion.json')));sha=anterior;
   });
   await t.test('clave inválida no modifica versión ni filtra respuesta', async () => {
     valido = false; r = await ejecutar(['actualizar', '--clave-nueva'], env); assert.equal(r.code, 1); assert.match(r.texto, /pide una nueva clave a TI/); assert.ok(!r.texto.includes(secreto));

@@ -33,8 +33,14 @@ Solo las operaciones de variables de usuario, PATH y tareas programadas se simul
 - Rechazo de un paquete dañado sin activar otra versión.
 - Retención de dos versiones y exclusión de nombres `_`.
 - Ejecución del `.cmd` instalado sin npx.
-- Detección de que `main` se movió durante la descarga.
-- Bloqueo de una actualización concurrente.
+- Descarga por SHA exacto incluso si `main` se mueve durante la transferencia.
+- Mutex global de Windows: exclusión concurrente, terminación forzada del propietario y recuperación; locks legados vacíos/huérfanos no interfieren.
+- Rollback tras fallos de activación/configuración y recuperación del diario tras terminación abrupta en ambas ventanas.
+- Tarballs adversarios con rutas absolutas, traversal, nombres Windows ambiguos, symlinks, hardlinks y extensiones PAX/GNU; límites de contenido y cantidad.
+- Carpeta base ajena, raíz junction, junction descendiente e inventario externo manipulado; conservación de los archivos ajenos.
+- Tarea homónima ajena: ni reemplazo ni eliminación.
+- Bootstrap con SHA-256 alterado: rechazo antes de extraer/ejecutar y limpieza del temporal.
+- Analizador sintáctico del script emisor en PowerShell 5.1.
 - Error 401 con mensaje para pedir nueva clave a TI y sin cambiar el SHA instalado.
 - Estado de versiones, destinos y tarea simulada.
 - Fallo de conexión conservando la versión instalada.
@@ -55,8 +61,6 @@ Solo las operaciones de variables de usuario, PATH y tareas programadas se simul
 
 ## Verificación contra GitHub después de publicar
 
-Además de la suite local, se ejecutaron literalmente los dos comandos del README (PowerShell y npx.cmd), contra GitHub público y el conocimiento privado real, con perfiles nuevos bajo scratch y rutas con espacios. En cada vía se comprobaron 15 junctions de skills con SKILL.md legible, `actual`, estado, segunda ejecución sin token de entorno usando DPAPI, mensaje «ya está actualizado», limpieza del temporal y desinstalación completa. Las operaciones de sistema siguieron simuladas; no se modificó el repositorio privado ni el perfil real.
+Para cada release ejecutar literalmente el comando PowerShell fijado en README, contra GitHub público y el conocimiento privado real, con perfil falso nuevo bajo scratch. Comprobar al menos 15 junctions de skills con SKILL.md legible por destino preparado, `actual`, estado, segunda ejecución sin token de entorno usando DPAPI, mensaje «ya está actualizado», limpieza temporal y desinstalación completa. Las operaciones de sistema deben seguir simuladas. No modificar el repositorio privado ni el perfil real.
 
-Se buscó el token literal con `grep -rlF` antes de cada desinstalación y después en todas las carpetas `teba-inst-*`: sin coincidencias. Los registros reales están en [RESULTADO-GITHUB-REAL.txt](RESULTADO-GITHUB-REAL.txt).
-
-La salida real de la última ejecución se conserva en [RESULTADO-PRUEBAS.txt](RESULTADO-PRUEBAS.txt). Las limitaciones de validación real de tareas y descubrimiento de skills están en [PUBLICAR.md](PUBLICAR.md).
+Buscar el token literal con `grep -rlF` antes y después de desinstalar, sin imprimir su valor. Los registros de la última verificación publicada están en [RESULTADO-GITHUB-REAL.txt](RESULTADO-GITHUB-REAL.txt). La salida de suite está en [RESULTADO-PRUEBAS.txt](RESULTADO-PRUEBAS.txt). Consultar las limitaciones de tareas reales y confianza criptográfica en [PUBLICAR.md](PUBLICAR.md).
