@@ -25,7 +25,7 @@
         Write-Host 'Descargando instalador TEBA/NABEK...'
         # El emisor fija ambos valores; el payload excluye este bootstrap para evitar un hash circular.
         $versionFijada = 'v1.1.0'
-        $sha256Fijado = 'PENDIENTE_EMISION'
+        $sha256Fijado = 'c5fc1c5e74da04c858f838b4209c31e782287df9b1270dcd749a1c56627003b9'
         Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/desarrollo-teba/teba-nabek-instalador/releases/download/$versionFijada/instalador.tar.gz" -OutFile $archivo
         if ((Get-FileHash -LiteralPath $archivo -Algorithm SHA256).Hash -ine $sha256Fijado) { throw 'El SHA-256 del instalador no coincide. No se ejecutara. Consulta a TI.' }
         & $tar -xzf $archivo -C $app --strip-components=1
