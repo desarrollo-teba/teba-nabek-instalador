@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = 'desarrollo-teba/teba-nabek-instalador'
 $git = 'C:/Program Files/Git/cmd/git.exe'
-$raiz = Split-Path $PSScriptRoot -Parent
+$raiz = if ($PSScriptRoot) { Split-Path $PSScriptRoot -Parent } else { (Get-Location).Path }
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Guardar([string]$Ruta, [string]$Texto) { [IO.File]::WriteAllText($Ruta, $Texto, $utf8) }
 function Git-Exigir { & $git @args; if($LASTEXITCODE -ne 0){throw 'Fallo de Git; no se continuara la emision.'} }
