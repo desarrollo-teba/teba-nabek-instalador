@@ -36,8 +36,10 @@ Al terminar, abre una nueva Terminal y reinicia tus asistentes. Si Claude Code o
 Si prefieres npx, este comando funciona con npm 10, 11 y 12, sin instalar Git:
 
 ```powershell
-npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
+npx.cmd -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
 ```
+
+Se escribe `npx.cmd` para que PowerShell use el lanzador de Windows, incluso cuando su política bloquea `npx.ps1`; no cambia ninguna política.
 
 Con npm 12, omitir `--allow-remote=all` produce `EALLOWREMOTE`. No uses el comando abreviado `npx github:...`: puede requerir Git y, con npm 12, autorización adicional (`EALLOWGIT`).
 
@@ -60,7 +62,7 @@ teba-kb actualizar
 También puedes volver a ejecutar el comando PowerShell de instalación, o usar npx si aún no abriste otra Terminal:
 
 ```powershell
-npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz actualizar
+npx.cmd -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz actualizar
 ```
 
 Las tareas automáticas actualizan **el conocimiento**, no Node.js ni el código público del instalador. Para renovar el instalador, vuelve a ejecutar el comando PowerShell de instalación o la alternativa `npx`.
@@ -94,7 +96,7 @@ Te pedirá escribir `SI`. Para automatizarlo: `teba-kb desinstalar --si`.
 También funciona:
 
 ```powershell
-npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz desinstalar
+npx.cmd -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz desinstalar
 ```
 
 Se elimina el conocimiento, su clave cifrada, sus enlaces registrados, su tarea y sus entradas de entorno. Tus otras skills se conservan. No guardes documentos personales dentro de `%LOCALAPPDATA%\TEBA-NABEK`: esa carpeta pertenece al instalador y se borra al desinstalar.

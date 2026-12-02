@@ -60,12 +60,14 @@ irm https://raw.githubusercontent.com/desarrollo-teba/teba-nabek-instalador/main
 ### Alternativa npx y compatibilidad
 
 ```powershell
-npx -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
+npx.cmd -y --allow-remote=all https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/heads/main.tar.gz
 ```
+
+Se usa `npx.cmd` explícitamente: en la comprobación real de este equipo, `npx` desde PowerShell intentó ejecutar `npx.ps1` y falló por ExecutionPolicy. El lanzador `.cmd` no requiere modificar esa política.
 
 Se comprobó la descarga pública y ejecución de `estado` con **npm 10.9.0, 10.9.11, 11.0.0, 11.21.3 y 12.0.1**, usando Node 24 en Windows 11. npm 10.9.0 y 11.0.0 aceptan `--allow-remote=all` aunque no aplican esa política; no abortan por la bandera desconocida. npm 12 requiere esa autorización para la URL (`EALLOWREMOTE` si se omite).
 
-También se comprobó `npx -y --allow-git=all github:desarrollo-teba/teba-nabek-instalador estado`: supera `EALLOWGIT`, pero puede necesitar Git. En este equipo el ejecutable Git detectado por npm devolvió `spawn EPERM`; con `--git="C:/Program Files/Git/cmd/git.exe"` funcionó en npm 10.9.0, 11.0.0 y 12.0.1. Por depender de Git y su detección, **no es la vía recomendada** para usuarios.
+También se comprobó `npx.cmd -y --allow-git=all github:desarrollo-teba/teba-nabek-instalador estado`: supera `EALLOWGIT`, pero puede necesitar Git. En este equipo el ejecutable Git detectado por npm devolvió `spawn EPERM`; con `--git="C:/Program Files/Git/cmd/git.exe"` funcionó en npm 10.9.0, 11.0.0 y 12.0.1. Por depender de Git y su detección, **no es la vía recomendada** para usuarios.
 
 Después del push, verificar ambos comandos de instalación contra GitHub con USERPROFILE, LOCALAPPDATA, HOME, TEMP, TMP y caché npm bajo `C:/Users/Teba/AppData/Local/hermes/cache/scratch/teba-inst-*`, y `TEBA_KB_DRY_SYSTEM=1`. Inyectar el token desde `gh auth token` únicamente en el entorno, sin imprimirlo ni guardarlo. Comprobar las 15 skills, `actual`, `estado`, segunda ejecución sin cambios y `desinstalar --si`; buscar al final el valor literal con `grep -rlF` en la carpeta scratch. Así no se alteran PATH, variables, tareas ni asistentes reales.
 
