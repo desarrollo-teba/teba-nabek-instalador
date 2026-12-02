@@ -1,5 +1,54 @@
 # Publicar y administrar
 
+## Instalador de doble clic (v1.2.0)
+
+### Pasos exactos del administrador
+
+1. Descarga el código público revisado desde [v1.2.0](https://github.com/desarrollo-teba/teba-nabek-instalador/archive/refs/tags/v1.2.0.zip), extrae el ZIP y abre PowerShell en esa carpeta. No requiere Node, npm, Git ni elevación.
+2. Crea la clave en [GitHub: nuevo token fine-grained](https://github.com/settings/personal-access-tokens/new). **Resource owner: `desarrollo-teba`**, acceso **Only select repositories → `teba-nabek-conocimiento`**, permiso **Contents: Read-only** (Metadata de lectura automático), **expiración: 1 año** o la máxima menor permitida por la política de la organización. No autorices escritura ni otros repositorios. Si la organización requiere aprobación, espera a que se apruebe.
+3. Desde esa carpeta ejecuta:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\crear-instalador.ps1
+   ```
+
+4. Pega la clave en el indicador oculto `Read-Host -AsSecureString`. Se valida un HTTP **200** contra `https://api.github.com/repos/desarrollo-teba/teba-nabek-conocimiento`. No se imprime. Si falla, no se genera otro archivo; una copia previa no se modifica.
+5. El resultado es **`%USERPROFILE%\Desktop\Instalar TEBA-NABEK.cmd`**. Para elegir otra carpeta: `-CarpetaSalida 'D:\Entrega privada'`. No generarlo dentro del repositorio público.
+6. Entrega **solo ese `.cmd`** por WhatsApp/correo o un canal privado autorizado. El compañero lo guarda y hace doble clic. No le entregues las plantillas ni le pidas claves/comandos. Si el servicio bloquea ejecutables, usa un canal corporativo aprobado: no desactives controles.
+7. Conserva responsable, fecha de expiración y destinatarios, pero no el valor de la clave en este repositorio. Prueba primero con una cuenta Windows aislada antes de distribuir masivamente.
+
+**Renovar:** crea otro token con los mismos permisos, ejecuta de nuevo el generador y distribuye el nuevo `.cmd`; al ejecutarlo reemplaza `clave.dpapi` y repara la tarea. Cuando todos lo hayan recibido, revoca el anterior en [tokens fine-grained](https://github.com/settings/personal-access-tokens). **Filtración:** revoca inmediatamente el token comprometido y genera/distribuye otro; no esperes a completar la renovación. Desinstalar no revoca la clave en GitHub.
+
+### Seguridad y alcance
+
+- **Base64 + XOR simple es ofuscación reversible, NO protección real.** El riesgo aceptado es que quien reciba o robe el `.cmd` puede recuperar la clave y leer el repositorio privado seleccionado hasta su revocación/expiración. El contenido privado descargado tampoco se cifra. La clave no puede limitarse técnicamente solo a este instalador. Distribuye el archivo como un secreto; no lo adjuntes a issues, releases, PR ni npm.
+- El motor instalado en `app\actualizar.ps1` no incluye la clave ofuscada; solo el archivo de entrega la contiene. Guarda el secreto con DPAPI del usuario (`ConvertFrom-SecureString` e importación explícita de `Microsoft.PowerShell.Security`), no con una contraseña compartida. Un proceso del mismo usuario puede descifrarlo.
+- Consulta `commits/main` y descarga `tarball/<SHA exacto>` con TLS 1.2 y Bearer solo al origen API. Las redirecciones HTTPS no reciben autorización de otro origen. Valida antes de extraer: 256 MiB de descarga, 300 MiB descomprimidos, 256 MiB de contenido, 64 MiB por archivo, 20.000 entradas, 32 niveles y 240 caracteres por ruta; checksums, truncamiento, raíz única, duplicados insensibles a mayúsculas y PAX global `comment=<SHA>`. Rechaza enlaces duros/simbólicos, extensiones, ADS, dispositivos Windows y traversal. Además lista con `tar.exe -tvzf`, extrae y verifica enlaces/tamaño reales. No ejecuta código del conocimiento.
+- El cambio de junction utiliza la lógica nativa revisada de `lib/sistema.js`: no se quita `actual` antes de reemplazarla; si la activación falla, la anterior permanece. Conserva dos versiones tras completar. Un mutex de Windows evita ejecuciones concurrentes de este motor. **No usa el diario transaccional del instalador Node**: un fallo posterior de enlaces/tarea se repara al volver a ejecutar el `.cmd`, no garantiza rollback conjunto de NTFS/registro/tarea. No mezclar ambos motores en un mismo perfil.
+- Registro de enlaces restringido a las tres ubicaciones admitidas y al destino `actual/skills/<nombre>`, sin seguir ancestros junction. Respeta carpetas/enlaces ajenos. `.claude/skills` y `.codex/skills` solo se usan si ya existen. La base requiere marcador propio y no puede ser junction. La desinstalación desenlaza sin recorrer junctions y elimina una tarea homónima **solo si coincide la única acción (ejecutable y argumentos)**. No elimina carpetas de skills de otros productos.
+- La tarea ejecuta PowerShell con `-WindowStyle Hidden ... -Silencioso`, usuario interactivo sin elevación, inicio de sesión y 08:30/13:30. Registro rotativo de 512 KiB sin excepciones HTTP ni clave. No cambia PATH, ExecutionPolicy persistente ni políticas corporativas. La opción Bypass solo afecta a ese proceso y no elude GPO/AppLocker.
+- Los compañeros deben confiar en el archivo recibido y en el canal de TI: no hay firma Authenticode. No autoactualiza el motor público; para una nueva versión TI revisa el código y distribuye otro `.cmd`.
+
+### Pruebas de desarrollo
+
+Desde Git Bash, con `gh` autenticado (esta credencial puede tener permisos mayores y se usa **solo en pruebas**, nunca se distribuye):
+
+```bash
+python tests/cmd-seguridad.py
+TEBA_KB_TOKEN="$(gh auth token)" python tests/cmd-real.py
+npm test # regresiones del instalador anterior; solo desarrollo
+```
+
+`-ClaveDesdeEntorno` es un parámetro **solo para pruebas** del generador. El motor acepta `-SimularSistema`; las pruebas además heredan `TEBA_KB_DRY_SYSTEM=1`. USERPROFILE/LOCALAPPDATA/HOME/TEMP/TMP son falsos bajo `C:/Users/Teba/AppData/Local/hermes/cache/scratch/teba-cmd-*`. Se usan DPAPI, tar.exe, junctions y GitHub reales; variables/tarea se escriben solo en `sistema-simulado.json`. No tocar el perfil real. Los `.cmd` generados se borran en `finally`; una búsqueda literal con `grep -rlF` por stdin comprueba ausencia de clave en claro. Falta comprobar registro/disparo real de tareas y políticas en una cuenta/VM Windows 10/11 aislada: no se afirma que la simulación lo pruebe.
+
+### Publicar el código (sin claves)
+
+Ejecuta las pruebas, revisa `git diff` y verifica que no hay `.cmd`, DPAPI, `.env` ni claves en los archivos preparados. Confirma los cambios, crea la etiqueta anotada `v1.2.0` y publícala junto con `main`. **No uses `scripts/emitir-version.ps1` para esta entrega**: ese emisor corresponde al payload Node con hash de v1.1.0. No subas el `.cmd` generado como asset. El generador/plantilla son autocontenidos y la entrega privada se genera localmente después. No se publica nada en npm.
+
+---
+
+Las secciones históricas siguientes describen exclusivamente el instalador **Node v1.1.0**.
+
 ## 1. Repositorio privado de conocimiento
 
 Crear `desarrollo-teba/teba-nabek-conocimiento`, privado, con rama `main`. La raíz debe incluir:

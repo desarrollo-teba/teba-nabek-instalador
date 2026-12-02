@@ -1,8 +1,30 @@
 # Conocimiento TEBA/NABEK
 
-Instala las instrucciones y los datos internos de TEBA/NABEK para tus asistentes. No necesitas una cuenta de GitHub ni saber usar Git. TI debe entregarte una clave de acceso.
+Instala las instrucciones y los datos internos de TEBA/NABEK para tus asistentes.
 
-## Requisitos
+## Instalación simple (recomendada)
+
+1. Pide a TI el archivo **`Instalar TEBA-NABEK.cmd`** por un canal privado.
+2. Guárdalo en una carpeta y haz **doble clic**. Si el correo bloquea `.cmd`, solicita a TI un canal corporativo autorizado; no desactives las protecciones.
+3. Espera a ver **«Listo. Reinicia tus agentes.»** y pulsa Enter. Reinicia tus asistentes.
+
+**No necesitas Node.js, Git, una cuenta de GitHub ni permisos de administrador.** Requiere Windows 10/11 con PowerShell 5.1, `tar.exe` nativo y disco local NTFS. Si falta `tar.exe` o una política empresarial bloquea el proceso, consulta a TI.
+
+La ventana solo muestra mensajes simples. El mismo archivo sirve para **actualizar o reparar**, incluidas la clave y la tarea automática. Claude Code y Codex reciben enlaces solo si ya existen `.claude/skills` y `.codex/skills`; vuelve a ejecutar el archivo después de instalarlos. Nunca se pisan carpetas ajenas.
+
+Se instala en `%LOCALAPPDATA%\TEBA-NABEK`: motor `app\actualizar.ps1`, clave cifrada por usuario `clave.dpapi`, versiones y junction `actual`, inventario `enlaces.json` y registro rotativo `actualizaciones.log`. La tarea oculta de usuario comprueba actualizaciones al iniciar sesión, a las **08:30 y 13:30**. No agrega nada al PATH. Para quitarlo, haz doble clic en **`%LOCALAPPDATA%\TEBA-NABEK\Desinstalar TEBA-NABEK.cmd`**.
+
+**El `.cmd` contiene una clave ofuscada con base64 + XOR, no protegida criptográficamente.** Cualquiera que consiga el archivo puede recuperar esa clave y leer el repositorio privado. No lo publiques ni lo guardes en este repositorio. Si se filtra o expira, TI debe revocar la clave y entregar otro archivo. Después de instalar puedes borrar la copia recibida; Windows guarda la clave con DPAPI para las actualizaciones.
+
+**Administración:** usa `crear-instalador.ps1` de la etiqueta revisada **v1.2.0**. Pasos y permisos mínimos: [docs/PUBLICAR.md](docs/PUBLICAR.md#instalador-de-doble-clic-v120). En el repositorio público solo están el generador, la plantilla sin clave, las pruebas y documentación (además del instalador Node anterior).
+
+---
+
+## Instalador anterior con Node.js (v1.1.0)
+
+Las secciones siguientes corresponden únicamente al instalador anterior. No mezcles ambas instalaciones en un mismo perfil: desinstala primero la anterior. Para el flujo recomendado de doble clic, **no instales Node.js ni ejecutes los comandos siguientes**.
+
+## Requisitos del instalador anterior
 
 - Windows 11, disco local NTFS y sesión de usuario normal. No ejecutes como administrador.
 - Node.js LTS (el programa acepta Node.js 18 o posterior; recomendamos la LTS vigente).

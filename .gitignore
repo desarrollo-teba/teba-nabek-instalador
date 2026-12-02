@@ -3,3 +3,13 @@ node_modules/
 *.dpapi
 *.log
 coverage/
+# Los ejecutables generados incluyen una clave ofuscada: NUNCA publicarlos.
+*.cmd
+.env
+.env.*
+*.token
+*clave*
+*secreto*
+# Excepciones: el codigo de las pruebas y las plantillas no contienen claves.
+!tests/
+!plantillas/
